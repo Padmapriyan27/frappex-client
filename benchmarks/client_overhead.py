@@ -6,7 +6,7 @@ through httpx, reading and decoding the reply. Run:
 
     uv run python benchmarks/client_overhead.py [--no-speedups]
 
-``--no-speedups`` decodes with the json module even when orjson is
+``--no-speedups`` decodes with the json module even when jiter is
 installed, to compare the two.
 """
 
@@ -65,8 +65,8 @@ def measure(name: str, call: Callable[[], Any], repeat: int, rounds: int = 7) ->
 def main() -> None:
     """Run every measurement."""
     if "--no-speedups" in sys.argv:
-        _protocol._orjson = None
-    print(f"JSON decoder: {'orjson' if _protocol._orjson else 'json (standard library)'}")
+        _protocol._jiter = None
+    print(f"JSON decoder: {'jiter' if _protocol._jiter else 'json (standard library)'}")
     transport = httpx.MockTransport(handler)
     values = {f"field_{i}": f"value {i}" for i in range(40)}
     with Client(URL, TokenAuth("key", "secret"), transport=transport) as client:
