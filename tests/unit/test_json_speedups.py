@@ -1,4 +1,4 @@
-"""The optional orjson decoder must give exactly the standard library's results."""
+"""The optional jiter decoder must give exactly the standard library's results."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from hypothesis import strategies as st
 
 from frappex_client import _protocol
 
-pytestmark = pytest.mark.skipif(_protocol._orjson is None, reason="orjson is not installed")
+pytestmark = pytest.mark.skipif(_protocol._jiter is None, reason="jiter is not installed")
 
 JSON_VALUES = st.recursive(
     st.none()
@@ -28,7 +28,7 @@ JSON_VALUES = st.recursive(
 
 def stdlib_only(body: bytes | str, monkeypatch: pytest.MonkeyPatch) -> Any:
     with monkeypatch.context() as patch:
-        patch.setattr(_protocol, "_orjson", None)
+        patch.setattr(_protocol, "_jiter", None)
         return _protocol._load_json(body)
 
 
@@ -73,17 +73,25 @@ def test_arbitrary_bytes_give_the_same_result(body: bytes) -> None:
 @pytest.mark.parametrize(
     "body",
     [
-        b'{"message": "\\ud800"}',  # lone surrogate: orjson refuses, json accepts
+        b'{"message": "\\ud800"}',  # lone surrogate: jiter refuses, json accepts
         b'{"n": NaN, "m": Infinity}',  # not JSON, but json accepts it
-        # Deeper than orjson allows, and so deep that json always refuses it
+        # Deeper than jiter allows, and so deep that json always refuses it
         # too; at moderate depths json's own result depends on the call stack.
         b"[" * 100_000 + b"]" * 100_000,
-        b'{"n": 123456789012345678901234567890}',  # orjson would round it
+        b'{"n": 123456789012345678901234567890}',  # far past 64 bits: no digit may be lost
         b"[18446744073709551616, -9223372036854775809]",  # just past 64 bits
         b'{"phone": "12345678901234567890123"}',  # long digits in a string
+        '{"a": 1}'.encode("utf-16"),  # jiter reads UTF-8 only
         b"\xff\xfe not json",
         b"",
     ],
 )
-def test_inputs_orjson_handles_differently(body: bytes, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_unusual_input_gives_the_same_result(body: bytes, monkeypatch: pytest.MonkeyPatch) -> None:
     assert same(_protocol._load_json(body), stdlib_only(body, monkeypatch))
+
+
+def test_a_key_is_never_replaced_by_an_earlier_one() -> None:
+    """orjson read the second body as ``{"admin": True}`` (CVE-2026-111182)."""
+    _protocol._load_json(b'{"admin": false}')
+    decoded = _protocol._load_json(b'{"group:tkim2bobgfja6gmln7n": true}')
+    assert decoded == {"group:tkim2bobgfja6gmln7n": True}
