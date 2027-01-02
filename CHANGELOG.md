@@ -6,6 +6,17 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- The `speedups` extra installs [jiter](https://github.com/pydantic/jiter)
+  instead of orjson, and orjson is no longer used even when it is installed.
+  `orjson.loads` can replace one key of a reply with another
+  (CVE-2026-111182), so a value could land in the wrong field, and no fixed
+  orjson release exists. 0.3.0 is affected wherever orjson is installed, with
+  or without the extra. Upgrade, or uninstall orjson, which makes 0.3.0 use
+  the standard library. jiter runs without a key cache, and results stay
+  identical to the standard library.
+
 ## [0.3.0] - 2026-11-28
 
 ### Added

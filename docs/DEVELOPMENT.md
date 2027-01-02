@@ -179,14 +179,14 @@ the code that handles untrusted input:
 | `fuzz_decode.py` | Any status, headers and body give a dict or a `FrappexError`; tracebacks stay out of `str(error)` |
 | `fuzz_paths.py` | Any DocType, document, method name or file URL gives a path on the intended endpoint, or `ConfigurationError` |
 | `fuzz_headers.py` | Accepted extra headers never carry line breaks or replace a managed header |
-| `fuzz_json.py` | With orjson installed, decoding gives exactly what `json` gives |
+| `fuzz_json.py` | With jiter installed, decoding gives exactly what `json` gives |
 
 CI runs them with ClusterFuzzLite (`.github/workflows/cflite.yml`): five
 minutes on the changed code of each pull request, thirty minutes weekly. To
 run one locally (Atheris has wheels for Python 3.12 and later):
 
 ```bash
-uv venv -p 3.12 /tmp/fuzz && uv pip install -p /tmp/fuzz/bin/python atheris orjson -e .
+uv venv -p 3.12 /tmp/fuzz && uv pip install -p /tmp/fuzz/bin/python atheris jiter -e .
 (cd fuzz && /tmp/fuzz/bin/python -I fuzz_paths.py -max_total_time=60)
 ```
 
@@ -199,7 +199,7 @@ name raised `UnicodeEncodeError` instead of `ConfigurationError`.
 to a call, with the network replaced by an instant in-memory site:
 
 ```bash
-uv run python benchmarks/client_overhead.py                 # orjson if installed
+uv run python benchmarks/client_overhead.py                 # jiter if installed
 uv run python benchmarks/client_overhead.py --no-speedups   # standard json
 ```
 
