@@ -1,8 +1,8 @@
-"""Fuzz JSON decoding: with orjson installed the result must equal json's.
+"""Fuzz JSON decoding: with jiter installed the result must equal json's.
 
-orjson reads some input differently (it rounds huge integers, refuses lone
-surrogates, NaN and very deep nesting); the library must hand those bodies
-to the json module so callers always get the same value.
+jiter refuses some input json accepts (lone surrogates, UTF-16, deep
+nesting); the library must hand those bodies to the json module so callers
+always get the same value.
 """
 
 import json
@@ -40,7 +40,7 @@ def same(a: Any, b: Any) -> bool:
 
 
 def stdlib(body: bytes) -> Any:
-    """Decode the way the library does without orjson."""
+    """Decode the way the library does without jiter."""
     try:
         return json.loads(body)
     except (ValueError, UnicodeDecodeError, RecursionError):
@@ -49,10 +49,10 @@ def stdlib(body: bytes) -> Any:
 
 def test_one_input(data: bytes) -> None:
     """Decode random bytes both ways."""
-    if _protocol._orjson is None:
-        raise RuntimeError("install orjson to run this fuzzer")
+    if _protocol._jiter is None:
+        raise RuntimeError("install jiter to run this fuzzer")
     if not same(_protocol._load_json(data), stdlib(data)):
-        raise AssertionError("orjson path decoded differently from json")
+        raise AssertionError("jiter path decoded differently from json")
 
 
 def main() -> None:
