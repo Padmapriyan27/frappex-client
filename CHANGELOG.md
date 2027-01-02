@@ -6,6 +6,19 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2027-01-02
+
+### Security
+
+- The `speedups` extra installs [jiter](https://github.com/pydantic/jiter)
+  instead of orjson, and orjson is no longer used even when it is installed.
+  `orjson.loads` can replace one key of a reply with another
+  (CVE-2026-111182), so a value could land in the wrong field, and no fixed
+  orjson release exists. 0.3.0 is affected wherever orjson is installed, with
+  or without the extra. Upgrade, or uninstall orjson, which makes 0.3.0 use
+  the standard library. jiter runs without a key cache, and results stay
+  identical to the standard library.
+
 ## [0.3.0] - 2026-11-28
 
 ### Added
@@ -203,7 +216,8 @@ First release, published under the name `frappix`.
 - `exc_type` is read from Frappe 14's `exception` field when `exc_type` is
   absent.
 
-[Unreleased]: https://github.com/Padmapriyan27/frappex-client/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Padmapriyan27/frappex-client/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/Padmapriyan27/frappex-client/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Padmapriyan27/frappex-client/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Padmapriyan27/frappex-client/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/Padmapriyan27/frappex-client/compare/v0.1.0...v0.1.1
